@@ -1,0 +1,66 @@
+<?php
+//  1. A mesma conexão da aula anterior
+$host = 'localhost';
+$dbname = 'projeto_site';
+$usuario = 'root';
+$senha = '';
+
+try {
+    $conexao =  new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $usuario, $senha);
+    $conexao->setAttribute (PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+} catch (PDOException $e) {
+    die("Erro de conexão: " . $e->getMessage());
+}
+
+// 2. O comando SQL de busca (SELECT)
+// Aqui pedimos para o banco trazer todas as colunas da tabela contatos
+$sql = "SELECT id, nome, email, mensagem FROM contatos";
+$stmt = $conexao->prepare($sql);
+$stmt->execute();
+
+// 3. Guardando o resultado
+// O FETCH_ASSOC transforma os dados do banco em um formato (array) que o PHP consegue let fácil
+$mensagens = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <title>Painel de Mensagens</title>
+        <style>
+            /* CSS para a tabela não ficar bagunçada */
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+            th { background-color: #333; color: white; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+        </style>
+    </head>
+<body>
+      
+     <h2>Mensagens Interpretadas (Banco de Dados)</h2>
+
+     <table>
+        <tr>
+            <th>ID</th>
+            <th>Nome/Sobrevivente</th>
+            <th>E-mail de Contato</th>
+            <th>Conteúdo de Mensagem</th>
+        </tr>
+
+        <?php foreach ($mensagens as $linha): ?>
+        <tr>
+            <td> <?php echo $linha['id']; ?></td>
+            <td> <?php echo $linha['nome']; ?></td>
+            <td> <?php echo $linha['email']; ?></td>
+            <td> <?php echo $linha['mensagem']; ?></td>
+        </tr>
+        <?php endforeach; ?>
+     </table>
+
+     <br>
+     <a href="index.html">Voltar para o Formulário</a>
+</body>
+</html>
